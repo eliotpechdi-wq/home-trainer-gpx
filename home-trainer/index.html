@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1c24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Home-trainer GPX</title>
+<meta name="description" content="Roule n'importe quel parcours GPX sur ton home-trainer connecté : la pente du tracé pilote la résistance en Bluetooth (FTMS).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e8f1f3);--sea:light-dark(#bfe3ee,#16313d);
+ --brown:light-dark(#a8551b,#d98a4e);--route:#d6127e;--mute:light-dark(#5b6b73,#8fa3ab);--line:light-dark(#d9dccf,#24404c);--card:light-dark(#ffffff,#122833)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip;padding-bottom:88px}
+header{background:var(--sea);padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+header h1{font-size:20px;line-height:1.05;margin:0;font-weight:800;flex:1 1 180px}
+select,button,.btn,input{font:inherit;font-size:16px;color:var(--ink)}
+select,input[type=number]{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+button,.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+button:focus-visible,.btn:focus-within,select:focus-visible,input:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+button.main{background:var(--route);border-color:var(--route);color:#fff}
+button.on{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.45;cursor:default}
+.btn input{position:absolute;opacity:0;width:1px;height:1px}
+#course{flex:1 1 220px;max-width:420px}
+main{max-width:1240px;margin:0 auto;padding:12px 16px;display:grid;gap:12px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}#side{grid-row:span 2}}
+#warn{background:#ffe9a8;color:#3a2a00;padding:10px 16px;font-size:15px}
+#warn[hidden]{display:none}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.m{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.m b{display:block;font-size:clamp(26px,7vw,40px);line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums}
+.m span{font-size:13px;color:var(--mute)}
+.m.hero{grid-column:span 3;display:flex;justify-content:space-between;align-items:end;gap:12px}
+.m.hero b{font-size:clamp(56px,16vw,96px);color:var(--route)}
+.m.grade b{color:var(--brown)}
+.sub{font-size:14px;color:var(--mute)}
+canvas{display:block;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px}
+#prof{height:150px}#next{height:110px}#map{height:260px}
+section h2{font-size:15px;margin:4px 0 6px;font-weight:600;color:var(--mute)}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;z-index:5;max-width:1240px;margin:0 auto}
+footer button{justify-content:center;padding:6px 8px;font-size:15px;line-height:1.15;text-align:center}
+#demoRow{grid-column:1/-1}#demoV{white-space:nowrap}
+#demoRow{display:flex;gap:10px;align-items:center}
+#demoRow[hidden]{display:none}
+input[type=range]{width:100%;accent-color:var(--route);min-height:44px}
+dialog{border:0;border-radius:14px;padding:0;max-width:min(520px,94vw);width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog form{padding:18px;display:grid;gap:12px}
+dialog h2{margin:0;font-size:24px;line-height:1.05}
+label.f{display:grid;gap:4px;font-weight:600}
+label.f small{font-weight:400;color:var(--mute);font-size:13px}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:15px;max-width:92vw;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Home-trainer GPX</h1>
+ <select id="course" aria-label="Parcours"></select>
+ <label class="btn">Importer un GPX<input id="file" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml"></label>
+ <button id="setBtn" type="button">Réglages</button>
+</header>
+<div id="warn" hidden>Bluetooth web indisponible dans ce navigateur. Utilise Chrome sur Android ou sur ordinateur, ou l'appli Bluefy sur iPhone. Le mode démo reste utilisable.</div>
+<main>
+ <section id="side">
+  <div class="metrics">
+   <div class="m hero"><div><b id="pw">0</b><span>watts</span></div><div class="sub" id="status">Home-trainer non connecté</div></div>
+   <div class="m"><b id="spd">0,0</b><span>km/h</span></div>
+   <div class="m"><b id="cad">0</b><span>tr/min</span></div>
+   <div class="m"><b id="hr">–</b><span>bpm</span></div>
+   <div class="m grade"><b id="gr">0,0</b><span>% pente réelle</span></div>
+   <div class="m grade"><b id="gs">0,0</b><span>% envoyé</span></div>
+   <div class="m"><b id="tm">0:00</b><span>temps</span></div>
+   <div class="m"><b id="dist">0,0</b><span>km faits</span></div>
+   <div class="m"><b id="rem">0,0</b><span>km restants</span></div>
+   <div class="m"><b id="up">0</b><span>m D+ faits</span></div>
+  </div>
+ </section>
+ <section><h2 id="profT">Profil</h2><canvas id="prof"></canvas></section>
+ <section><h2 id="nextT">2 prochains km</h2><canvas id="next"></canvas></section>
+ <section><h2>Tracé</h2><canvas id="map"></canvas></section>
+</main>
+<footer id="foot">
+ <button id="btTrainer" type="button">Home-trainer</button>
+ <button id="btHr" type="button">Cardio</button>
+ <button id="go" type="button" class="main">Démarrer</button>
+ <button id="end" type="button">Exporter</button>
+ <div id="demoRow" hidden><span class="sub">Démo</span><input id="demoP" type="range" min="0" max="450" step="5" value="200" aria-label="Puissance démo"><b id="demoV">200 W</b></div>
+</footer>
+
+<dialog id="dlg">
+ <form method="dialog" id="setForm">
+  <h2>Réglages</h2>
+  <label class="f">Masse totale cycliste + vélo (kg)<input id="mass" type="number" min="30" max="200" step="1" value="80"></label>
+  <label class="f">Position
+   <select id="pos"><option value="0.40">Mains en haut du cintre</option><option value="0.32">Cocottes</option><option value="0.25" selected>Prolongateurs (CLM / triathlon)</option></select>
+   <small>Sert à calculer ta vitesse virtuelle.</small></label>
+  <label class="f">Difficulté des pentes (%)<input id="diff" type="number" min="0" max="150" step="5" value="100"><small>100 % = pente réelle. 50 % = pentes divisées par deux.</small></label>
+  <label class="f">Pente maximale du home-trainer (%)<input id="cap" type="number" min="1" max="25" step="0.5" value="6"><small>Van Rysel D100 : 6 %. Au-delà, la pente envoyée est plafonnée.</small></label>
+  <label class="f">Partir au km<input id="startKm" type="number" min="0" step="0.1" value="0"><small>Pour ne rouler qu'une partie du parcours (par exemple la côte).</small></label>
+  <label class="f"><span><input id="demo" type="checkbox"> Mode démo sans home-trainer</span><small>Puissance réglée avec un curseur, pour essayer l'appli.</small></label>
+  <div class="row"><button id="delCourse" type="button">Supprimer ce parcours importé</button><button value="ok" class="main">OK</button></div>
+ </form>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
