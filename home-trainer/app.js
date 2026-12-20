@@ -247,9 +247,9 @@ async function connectTrainer() {
     toast('Home-trainer connecté');
   } catch (e) {
     console.error(e);
-    if (isCancel(e) && step === 'recherche') {
-      log('Recherche annulée ou aucun appareil');
-      if (!S.allDev) toast('Aucun home-trainer choisi. Si le D100 n\'apparaît pas, coche « Afficher tous les appareils » dans Réglages.', 7000);
+    if (step === 'recherche') {
+      log(`Recherche sans appareil choisi (${errText(e)})`);
+      toast('Aucun home-trainer trouvé ou choisi. Quitte Zwift et l\'appli Van Rysel (ils gardent la connexion), pédale quelques tours puis réessaie.', 9000);
     } else {
       log(`Échec (${step}) : ${errText(e)}`);
       toast(`Connexion impossible (${step}) : ${errText(e)}`, 8000);
@@ -482,7 +482,7 @@ ${tps}
 // ---------- Démarrage ----------
 $('warn').hidden = !!navigator.bluetooth;
 $('demoV').textContent = $('demoP').value + ' W';
-const VERSION = 4;
+const VERSION = 5;
 log(`Appli version ${VERSION} chargée · Bluetooth web ${navigator.bluetooth ? 'disponible' : 'indisponible'}`);
 fillCourses(); applyDemo(); loadCourse($('course').value);
 setInterval(tick, 250);
