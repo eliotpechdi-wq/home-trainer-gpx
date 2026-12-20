@@ -142,14 +142,14 @@ $('course').addEventListener('change', e => loadCourse(e.target.value));
 // ---------- Réglages ----------
 function syncForm() {
   $('mass').value = S.mass; $('pos').value = S.pos; $('diff').value = S.diff; $('cap').value = S.cap;
-  $('startKm').value = S.startKm; $('demo').checked = S.demo;
+  $('startKm').value = S.startKm; $('demo').checked = S.demo; $('allDev').checked = !!S.allDev;
   $('delCourse').hidden = !S.courseId.startsWith('imp-');
 }
 $('setBtn').addEventListener('click', () => { syncForm(); $('dlg').showModal(); });
 $('setForm').addEventListener('submit', () => {
   const num = (id, lo, hi, def) => { const v = parseFloat($(id).value); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def; };
   S.mass = num('mass', 30, 200, 80); S.pos = $('pos').value; S.diff = num('diff', 0, 150, 100);
-  S.cap = num('cap', 1, 25, 6); S.startKm = num('startKm', 0, 1000, 0); S.demo = $('demo').checked;
+  S.cap = num('cap', 1, 25, 6); S.startKm = num('startKm', 0, 1000, 0); S.demo = $('demo').checked; S.allDev = $('allDev').checked;
   saveSettings(); applyDemo();
   if (!ride.started && course) { resetRide(); drawAll(); }
   else if (ride.started) toast('Le km de départ s\'appliquera à la prochaine sortie');
@@ -165,7 +165,23 @@ function applyDemo() {
 $('demoP').addEventListener('input', e => { $('demoV').textContent = e.target.value + ' W'; });
 
 // ---------- Bluetooth FTMS ----------
-const FTMS = 0x1826, IBD = 0x2ad2, CP = 0x2ad9, HRS = 0x180d, HRM = 0x2a37;
+const U = n => `0000${n.toString(16).padStart(4, '0')}-0000-1000-8000-00805f9b34fb`;
+const FTMS = U(0x1826), IBD = U(0x2ad2), CP = U(0x2ad9), HRS = U(0x180d), HRM = U(0x2a37), CPS = U(0x1818), DIS = U(0x180a);
+const logLines = [];
+function log(msg) {
+  const t = new Date(), line = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}:${String(t.getSeconds()).padStart(2, '0')} ${msg}`;
+  logLines.push(line); if (logLines.length > 40) logLines.shift();
+  const el = $('log'); if (el) el.textContent = logLines.join('\n');
+  console.log('[HT]', msg);
+}
+function errText(e) {
+  if (e == null) return 'erreur inconnue';
+  if (typeof e === 'string') return e;
+  const parts = [e.name === 'Error' ? '' : e.name, e.message, e.code].filter(x => x !== undefined && x !== '');
+  if (parts.length) return parts.join(' · ');
+  try { return JSON.stringify(e) || String(e); } catch { return String(e); }
+}
+const isCancel = e => e && (e.name === 'NotFoundError' || /cancel|annul/i.test(String(e.message || e)));
 function parseIBD(dv) {
   const f = dv.getUint16(0, true); let o = 2;
   const has = b => f & (1 << b);
@@ -185,41 +201,66 @@ const CP_RES = { 1: 'OK', 2: 'non supporté', 3: 'paramètre invalide', 4: 'éch
 
 async function connectTrainer() {
   if (!navigator.bluetooth) { toast('Bluetooth web indisponible dans ce navigateur', 5000); return; }
+  let step = 'recherche';
   try {
-    const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [FTMS] }], optionalServices: [FTMS] });
+    log(S.allDev ? 'Recherche : tous les appareils' : 'Recherche : home-trainers FTMS');
+    const opts = S.allDev ? { acceptAllDevices: true, optionalServices: [FTMS, CPS, DIS] } : { filters: [{ services: [FTMS] }], optionalServices: [FTMS, CPS, DIS] };
+    const dev = await navigator.bluetooth.requestDevice(opts);
+    log('Appareil choisi : ' + (dev.name || dev.id || '?'));
     $('status').textContent = 'Connexion…';
     dev.addEventListener('gattserverdisconnected', () => {
+      log('Déconnecté');
       trainer = null; $('btTrainer').classList.remove('on'); $('btTrainer').textContent = 'Reconnecter';
       $('status').textContent = 'Home-trainer déconnecté'; toast('Home-trainer déconnecté');
     });
-    const svc = await (await dev.gatt.connect()).getPrimaryService(FTMS);
-    const cp = await svc.getCharacteristic(CP);
-    await cp.startNotifications();
+    step = 'connexion'; const server = await dev.gatt.connect(); log('Connecté au GATT');
+    step = 'service FTMS';
+    let svc;
+    try { svc = await server.getPrimaryService(FTMS); }
+    catch (e) {
+      let list = '';
+      try { list = (await server.getPrimaryServices()).map(x => x.uuid.slice(4, 8)).join(', '); } catch {}
+      throw new Error('cet appareil n\'expose pas le service home-trainer (FTMS)' + (list ? ` — services vus : ${list}` : ''));
+    }
+    log('Service FTMS trouvé');
+    step = 'point de contrôle'; const cp = await svc.getCharacteristic(CP);
+    step = 'notifications contrôle'; await cp.startNotifications();
     cp.addEventListener('characteristicvaluechanged', e => {
-      const v = e.target.value;
+      const v = (e.target && e.target.value) || cp.value; if (!v) return;
       if (v.getUint8(0) === 0x80 && v.byteLength >= 3) {
         const op = v.getUint8(1), res = v.getUint8(2);
+        log(`Réponse 0x${op.toString(16)} : ${CP_RES[res] || res}`);
         if (res !== 1) toast(`Home-trainer : commande 0x${op.toString(16)} ${CP_RES[res] || 'refusée'}`, 5000);
       }
     });
-    const ibd = await svc.getCharacteristic(IBD);
-    await ibd.startNotifications();
-    ibd.addEventListener('characteristicvaluechanged', e => parseIBD(e.target.value));
+    step = 'données vélo'; const ibd = await svc.getCharacteristic(IBD);
+    step = 'notifications données'; await ibd.startNotifications();
+    ibd.addEventListener('characteristicvaluechanged', e => { const v = (e.target && e.target.value) || ibd.value; if (v) parseIBD(v); });
+    log('Données reçues en continu');
     trainer = { dev, cp, q: Promise.resolve(), lastGrade: null, lastSend: 0 };
+    step = 'prise de contrôle';
     await cpWrite([0x00]);           // prise de contrôle
     await cpWrite([0x07]);           // start / resume
     sendGrade(currentSentGrade(), true);
     $('btTrainer').classList.add('on'); $('btTrainer').textContent = 'Home-trainer ✓';
     $('status').textContent = 'Connecté : ' + (dev.name || 'home-trainer');
+    toast('Home-trainer connecté');
   } catch (e) {
-    if (e.name !== 'NotFoundError') toast('Connexion impossible : ' + e.message, 5000);
-    $('status').textContent = trainer ? $('status').textContent : 'Home-trainer non connecté';
+    console.error(e);
+    if (isCancel(e) && step === 'recherche') {
+      log('Recherche annulée ou aucun appareil');
+      if (!S.allDev) toast('Aucun home-trainer choisi. Si le D100 n\'apparaît pas, coche « Afficher tous les appareils » dans Réglages.', 7000);
+    } else {
+      log(`Échec (${step}) : ${errText(e)}`);
+      toast(`Connexion impossible (${step}) : ${errText(e)}`, 8000);
+    }
+    if (!trainer) $('status').textContent = 'Home-trainer non connecté';
   }
 }
 function cpWrite(bytes) {
   if (!trainer) return Promise.resolve();
   const c = trainer.cp, buf = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-  trainer.q = trainer.q.then(() => (c.writeValueWithResponse ? c.writeValueWithResponse(buf) : c.writeValue(buf))).catch(e => console.warn('FTMS', e));
+  trainer.q = trainer.q.then(() => (c.writeValueWithResponse ? c.writeValueWithResponse(buf) : c.writeValue(buf))).catch(e => log(`Écriture 0x${buf[0].toString(16)} refusée : ${errText(e)}`));
   return trainer.q;
 }
 function sendGrade(g, force) {
@@ -245,10 +286,10 @@ async function connectHr() {
     const ch = await (await (await dev.gatt.connect()).getPrimaryService(HRS)).getCharacteristic(HRM);
     await ch.startNotifications();
     ch.addEventListener('characteristicvaluechanged', e => {
-      const v = e.target.value; live.hr = v.getUint8(0) & 1 ? v.getUint16(1, true) : v.getUint8(1); live.hrBand = 1;
+      const v = (e.target && e.target.value) || ch.value; if (!v) return; live.hr = v.getUint8(0) & 1 ? v.getUint16(1, true) : v.getUint8(1); live.hrBand = 1;
     });
     hrDev = dev; $('btHr').classList.add('on'); $('btHr').textContent = 'Cardio ✓';
-  } catch (e) { if (e.name !== 'NotFoundError') toast('Cardio : ' + e.message, 5000); }
+  } catch (e) { if (!isCancel(e)) { log('Cardio : ' + errText(e)); toast('Cardio : ' + errText(e), 6000); } }
 }
 $('btTrainer').addEventListener('click', connectTrainer);
 $('btHr').addEventListener('click', connectHr);

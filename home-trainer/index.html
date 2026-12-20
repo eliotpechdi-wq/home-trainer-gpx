@@ -56,9 +56,13 @@ dialog h2{margin:0;font-size:24px;line-height:1.05}
 label.f{display:grid;gap:4px;font-weight:600}
 label.f small{font-weight:400;color:var(--mute);font-size:13px}
 .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#log{font-size:12px;white-space:pre-wrap;background:var(--bg);padding:8px;border-radius:8px;max-height:220px;overflow:auto;margin:6px 0 0}
+summary{cursor:pointer;font-weight:600;min-height:32px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:15px;max-width:92vw;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 #toast.show{opacity:1}
-@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+@media (prefers-reduced-motion:reduce){#log{font-size:12px;white-space:pre-wrap;background:var(--bg);padding:8px;border-radius:8px;max-height:220px;overflow:auto;margin:6px 0 0}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+#toast{transition:none}}
 </style>
 </head>
 <body>
@@ -107,6 +111,8 @@ label.f small{font-weight:400;color:var(--mute);font-size:13px}
   <label class="f">Pente maximale du home-trainer (%)<input id="cap" type="number" min="1" max="25" step="0.5" value="6"><small>Van Rysel D100 : 6 %. Au-delà, la pente envoyée est plafonnée.</small></label>
   <label class="f">Partir au km<input id="startKm" type="number" min="0" step="0.1" value="0"><small>Pour ne rouler qu'une partie du parcours (par exemple la côte).</small></label>
   <label class="f"><span><input id="demo" type="checkbox"> Mode démo sans home-trainer</span><small>Puissance réglée avec un curseur, pour essayer l'appli.</small></label>
+  <label class="f"><span><input id="allDev" type="checkbox"> Afficher tous les appareils Bluetooth</span><small>À cocher si ton home-trainer n'apparaît pas dans la liste.</small></label>
+  <details><summary>Journal Bluetooth</summary><pre id="log">Rien pour l'instant.</pre></details>
   <div class="row"><button id="delCourse" type="button">Supprimer ce parcours importé</button><button value="ok" class="main">OK</button></div>
  </form>
 </dialog>
