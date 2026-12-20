@@ -204,7 +204,7 @@ async function connectTrainer() {
   let step = 'recherche';
   try {
     log(S.allDev ? 'Recherche : tous les appareils' : 'Recherche : home-trainers FTMS');
-    const opts = S.allDev ? { acceptAllDevices: true, optionalServices: [FTMS, CPS, DIS] } : { filters: [{ services: [FTMS] }], optionalServices: [FTMS, CPS, DIS] };
+    const opts = S.allDev ? { acceptAllDevices: true, optionalServices: [FTMS, CPS, DIS] } : { filters: [{ services: [FTMS] }, { namePrefix: 'VANRYSEL' }, { namePrefix: 'Van Rysel' }], optionalServices: [FTMS, CPS, DIS] };
     const dev = await navigator.bluetooth.requestDevice(opts);
     log('Appareil choisi : ' + (dev.name || dev.id || '?'));
     $('status').textContent = 'Connexion…';
@@ -482,7 +482,7 @@ ${tps}
 // ---------- Démarrage ----------
 $('warn').hidden = !!navigator.bluetooth;
 $('demoV').textContent = $('demoP').value + ' W';
-const VERSION = 3;
+const VERSION = 4;
 log(`Appli version ${VERSION} chargée · Bluetooth web ${navigator.bluetooth ? 'disponible' : 'indisponible'}`);
 fillCourses(); applyDemo(); loadCourse($('course').value);
 setInterval(tick, 250);
