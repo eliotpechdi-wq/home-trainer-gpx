@@ -482,6 +482,8 @@ ${tps}
 // ---------- Démarrage ----------
 $('warn').hidden = !!navigator.bluetooth;
 $('demoV').textContent = $('demoP').value + ' W';
+const VERSION = 3;
+log(`Appli version ${VERSION} chargée · Bluetooth web ${navigator.bluetooth ? 'disponible' : 'indisponible'}`);
 fillCourses(); applyDemo(); loadCourse($('course').value);
 setInterval(tick, 250);
 }
