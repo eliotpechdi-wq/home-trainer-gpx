@@ -16,11 +16,12 @@
  --brown:light-dark(#a8551b,#d98a4e);--route:#d6127e;--mute:light-dark(#5b6b73,#8fa3ab);--line:light-dark(#d9dccf,#24404c);--card:light-dark(#ffffff,#122833)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip;padding-bottom:88px}
 header{background:var(--sea);padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 header h1{font-size:20px;line-height:1.05;margin:0;font-weight:800;flex:1 1 180px}
 select,button,.btn,input{font:inherit;font-size:16px;color:var(--ink)}
-select,input[type=number]{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+select,input[type=number],input[type=text],input[type=password]{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
 button,.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px}
 button:focus-visible,.btn:focus-within,select:focus-visible,input:focus-visible{outline:3px solid var(--route);outline-offset:2px}
 button.main{background:var(--route);border-color:var(--route);color:#fff}
@@ -29,7 +30,7 @@ button:disabled{opacity:.45;cursor:default}
 .btn input{position:absolute;opacity:0;width:1px;height:1px}
 #course{flex:1 1 220px;max-width:420px}
 main{max-width:1240px;margin:0 auto;padding:12px 16px;display:grid;gap:12px}
-@media(min-width:900px){main{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}#side{grid-row:span 2}}
+@media(min-width:900px){main{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}#side{grid-row:span 3}}
 #warn{background:#ffe9a8;color:#3a2a00;padding:10px 16px;font-size:15px}
 #warn[hidden]{display:none}
 .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -41,11 +42,46 @@ main{max-width:1240px;margin:0 auto;padding:12px 16px;display:grid;gap:12px}
 .m.grade b{color:var(--brown)}
 .sub{font-size:14px;color:var(--mute)}
 canvas{display:block;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px}
+#scene{position:relative;grid-column:1/-1}
+#view3d{height:clamp(260px,48vh,560px);background:#cfe2ea}
+#info3d{position:absolute;left:10px;top:10px;background:#fffffff0;color:#13242e;border-radius:8px;padding:4px 10px;font-size:14px}
+#info3d[hidden],#gearBox[hidden]{display:none}
+#scene.full{position:fixed;inset:0;z-index:20;background:#cfe2ea}
+#scene.full #view3d{height:100%;border:0;border-radius:0}
+#hud{display:none}
+#scene.full #hud{display:block;position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#0d1c24b8;color:#fff;font-weight:800;font-size:clamp(17px,4.6vw,30px);line-height:1.2;white-space:pre-wrap;text-align:center;font-variant-numeric:tabular-nums}
+#scene.full #topBtns{top:calc(58px + env(safe-area-inset-top))}
+#scene.full #info3d{top:112px}
+#scene.full #gearBox,#scene.full .src{bottom:calc(var(--foot,70px) + 10px)}
+body.full{overflow:hidden}
+body.full footer{z-index:25;max-width:none;background:#0d1c24b8;border:0}
+body.full #demoRow,body.full #demoRow .sub{color:#fff}
+#topBtns{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+#ringBtn{position:absolute;right:0;bottom:calc(100% + 6px);white-space:nowrap}
+#finStats{white-space:pre-line;font-weight:600;margin:0}
+#fin .in{padding:18px;display:grid;gap:12px}
+#fin p{margin:0}
+a{color:inherit}
+ol{margin:0;padding-left:20px;font-size:14px}
+#gearBox{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;background:var(--card);border-radius:14px;padding:6px}
+#gDn,#gUp{min-width:56px;min-height:56px;justify-content:center;font-size:26px;line-height:1}
+#gearBox div{min-width:86px;text-align:center;font-size:13px;color:var(--mute);line-height:1.1}
+#gearBox b{display:block;font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums}
+.src{line-height:1.25;position:absolute;left:10px;bottom:8px;font-size:12px;color:#13242e;background:#ffffffb8;border-radius:4px;padding:0 6px}
+#avatar{width:100%;height:auto;border-radius:12px}
+#skins{display:flex;gap:8px;flex-wrap:wrap}
+#skins button{width:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--line)}
+#skins button[aria-pressed=true]{outline:3px solid var(--route);outline-offset:2px}
+.f>.lab{font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=color]{width:100%;height:44px;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+dialog h3{margin:6px 0 0;font-size:17px}
+dialog{max-height:92vh;overflow:auto}
 #prof{height:150px}#next{height:110px}#map{height:260px}
 section h2{font-size:15px;margin:4px 0 6px;font-weight:600;color:var(--mute)}
 footer{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;z-index:5;max-width:1240px;margin:0 auto}
 footer button{justify-content:center;padding:6px 8px;font-size:15px;line-height:1.15;text-align:center}
-#demoRow{grid-column:1/-1}#demoV{white-space:nowrap}
+#demoRow{grid-column:1/-1}#demoRow input{flex:1;width:0;margin:0}#demoV{white-space:nowrap}
 #demoRow{display:flex;gap:10px;align-items:center}
 #demoRow[hidden]{display:none}
 input[type=range]{width:100%;accent-color:var(--route);min-height:44px}
@@ -58,7 +94,7 @@ label.f small{font-weight:400;color:var(--mute);font-size:13px}
 .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #log{font-size:12px;white-space:pre-wrap;background:var(--bg);padding:8px;border-radius:8px;max-height:220px;overflow:auto;margin:6px 0 0}
 summary{cursor:pointer;font-weight:600;min-height:32px}
-#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:15px;max-width:92vw;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:15px;max-width:92vw;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
 #toast.show{opacity:1}
 @media (prefers-reduced-motion:reduce){#log{font-size:12px;white-space:pre-wrap;background:var(--bg);padding:8px;border-radius:8px;max-height:220px;overflow:auto;margin:6px 0 0}
 summary{cursor:pointer;font-weight:600;min-height:32px}
@@ -74,6 +110,14 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 </header>
 <div id="warn" hidden>Bluetooth web indisponible dans ce navigateur. Utilise Chrome sur Android ou sur ordinateur, ou l'appli Bluefy sur iPhone. Le mode démo reste utilisable.</div>
 <main>
+ <section id="scene">
+  <canvas id="view3d" role="img" aria-label="Vue 3D du parcours avec ton cycliste"></canvas>
+  <div id="info3d" role="status" hidden></div>
+  <div id="hud"></div>
+  <div id="topBtns"><button id="camBtn" type="button">Vue : Guidon</button><button id="fullBtn" type="button">Plein écran</button></div>
+  <div class="src">© IGN</div>
+  <div id="gearBox"><button id="ringBtn" type="button" title="Changer de plateau"></button><button id="gDn" type="button" aria-label="Pignon plus facile">−</button><div><b id="gearN"></b><span id="gearL"></span></div><button id="gUp" type="button" aria-label="Pignon plus dur">+</button></div>
+ </section>
  <section id="side">
   <div class="metrics">
    <div class="m hero"><div><b id="pw">0</b><span>watts</span></div><div class="sub" id="status">Home-trainer non connecté</div></div>
@@ -81,7 +125,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
    <div class="m"><b id="cad">0</b><span>tr/min</span></div>
    <div class="m"><b id="hr">–</b><span>bpm</span></div>
    <div class="m grade"><b id="gr">0,0</b><span>% pente réelle</span></div>
-   <div class="m grade"><b id="gs">0,0</b><span>% envoyé</span></div>
+   <div class="m grade"><b id="gs">0,0</b><span>% ressentie</span></div>
    <div class="m"><b id="tm">0:00</b><span>temps</span></div>
    <div class="m"><b id="dist">0,0</b><span>km faits</span></div>
    <div class="m"><b id="rem">0,0</b><span>km restants</span></div>
@@ -96,27 +140,60 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
  <button id="btTrainer" type="button">Home-trainer</button>
  <button id="btHr" type="button">Cardio</button>
  <button id="go" type="button" class="main">Démarrer</button>
- <button id="end" type="button">Exporter</button>
+ <button id="end" type="button">Terminer</button>
  <div id="demoRow" hidden><span class="sub">Démo</span><input id="demoP" type="range" min="0" max="450" step="5" value="200" aria-label="Puissance démo"><b id="demoV">200 W</b></div>
 </footer>
 
 <dialog id="dlg">
  <form method="dialog" id="setForm">
   <h2>Réglages</h2>
-  <label class="f">Masse totale cycliste + vélo (kg)<input id="mass" type="number" min="30" max="200" step="1" value="80"></label>
+  <h3>Fiche du vélo</h3>
+  <div class="two"><label class="f">Ton poids (kg)<input id="rider" type="number" min="25" max="180" step="0.5"></label><label class="f">Poids du vélo (kg)<input id="bike" type="number" min="4" max="40" step="0.1"></label>
+  <label class="f">Grand plateau (dents)<input id="ring1" type="number" min="20" max="60" step="1"></label><label class="f">Petit plateau (dents)<input id="ring2" type="number" min="0" max="60" step="1"><small>0 si mono-plateau.</small></label></div>
+  <label class="f">Cassette<select id="cassette"><option value="">Autre (à saisir dessous)</option><option value="11-12-13-14-15-16-17-19-21-23-25">11 vitesses, 11-25</option><option value="11-12-13-14-15-17-19-21-23-25-28">11 vitesses, 11-28</option><option value="11-12-13-14-16-18-20-22-25-28-32">11 vitesses, 11-32</option><option value="11-12-13-14-15-16-17-19-21-24-27-30">12 vitesses, 11-30</option><option value="11-12-13-14-15-17-19-21-24-27-30-34">12 vitesses, 11-34</option><option value="10-11-12-13-14-15-16-17-19-21-24-28">12 vitesses, 10-28</option><option value="10-11-12-13-14-15-17-19-21-24-28-33">12 vitesses, 10-33</option></select></label>
+  <label class="f">Pignons (dents)<input id="cogs" type="text" inputmode="numeric"><small>Séparés par des tirets, par exemple 11-12-13-14-15-17-19-21-23-25-28.</small></label>
+  <div class="two"><label class="f">Roues<select id="wheel"><option value="2.096">700 × 23</option><option value="2.105">700 × 25</option><option value="2.136">700 × 28</option><option value="2.155">700 × 32</option><option value="2.2">700 × 40</option><option value="2.3">29 pouces VTT</option></select></label>
+  <label class="f">Pneus<select id="crr"><option value="0.0032">Chrono, très roulants</option><option value="0.004">Route</option><option value="0.005">Endurance</option><option value="0.007">Gravel</option><option value="0.012">VTT</option></select></label></div>
   <label class="f">Position
    <select id="pos"><option value="0.40">Mains en haut du cintre</option><option value="0.32">Cocottes</option><option value="0.25" selected>Prolongateurs (CLM / triathlon)</option></select>
    <small>Sert à calculer ta vitesse virtuelle.</small></label>
-  <label class="f">Difficulté des pentes (%)<input id="diff" type="number" min="0" max="150" step="5" value="100"><small>100 % = pente réelle. 50 % = pentes divisées par deux.</small></label>
-  <label class="f">Pente maximale du home-trainer (%)<input id="cap" type="number" min="1" max="25" step="0.5" value="6"><small>Van Rysel D100 : 6 %. Au-delà, la pente envoyée est plafonnée.</small></label>
+  <label class="f">Difficulté des pentes (%)<input id="diff" type="number" min="0" max="150" step="5" value="100"><small>Change seulement la sensation, pas ta vitesse. À 50 %, les côtes se sentent deux fois moins.</small></label>
+  <h3>Vitesses</h3>
+  <label class="f"><span><input id="gears" type="checkbox"> Vitesses virtuelles</span><small>À l'écran : − et + pour les pignons, « Plateau » pour changer de plateau. Au clavier : flèches haut et bas pour les pignons, gauche et droite pour les plateaux, F pour le plein écran. À décocher si tu changes de vitesse avec un vrai dérailleur.</small></label>
+  <div class="two"><label class="f">Pente ressentie mini (%)<input id="low" type="number" min="-10" max="20" step="0.5"></label><label class="f">Pente ressentie maxi (%)<input id="cap" type="number" min="1" max="25" step="0.5" value="6"></label></div>
+  <small class="sub">Zone de résistance de ton home-trainer (Van Rysel D100 : 6 % au maximum). Toutes les pentes du parcours et les rapports de ton vélo y sont répartis. Ta vitesse d'avancée est calculée à part, avec tes watts, la vraie pente et la fiche du vélo.</small>
+  <h3>Personnage</h3>
+  <canvas id="avatar" width="480" height="300" role="img" aria-label="Aperçu de ton cycliste"></canvas>
+  <label class="f">Cycliste<select id="look"></select></label>
+  <div class="f" role="group" aria-labelledby="skinT"><span class="lab" id="skinT">Couleur de peau</span><div id="skins"></div></div>
+  <div class="two"><label class="f">Peau, teinte précise<input id="cPeau" type="color"></label><label class="f">Maillot<input id="cMaillot" type="color"></label><label class="f">Cuissard<input id="cShort" type="color"></label><label class="f">Casque<input id="cCasque" type="color"></label><label class="f">Vélo<input id="cVelo" type="color"></label></div>
+  <label class="f">Compagnons de route<select id="bots"><option value="0">Aucun</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+  <label class="f">Qualité du décor<select id="qual"><option value="auto">Automatique</option><option value="legere">Légère</option><option value="belle">Belle</option></select><small>En automatique, la distance d'affichage baisse si l'appareil peine.</small></label>
+  <h3>Sortie</h3>
   <label class="f">Partir au km<input id="startKm" type="number" min="0" step="0.1" value="0"><small>Pour ne rouler qu'une partie du parcours (par exemple la côte).</small></label>
   <label class="f"><span><input id="demo" type="checkbox"> Mode démo sans home-trainer</span><small>Puissance réglée avec un curseur, pour essayer l'appli.</small></label>
   <label class="f"><span><input id="allDev" type="checkbox"> Afficher tous les appareils Bluetooth</span><small>À cocher si ton home-trainer n'apparaît pas dans la liste.</small></label>
+  <h3>Montre Garmin (cardio)</h3>
+  <small class="sub">Sur la montre, active « Diffuser la fréquence cardiaque », puis touche Cardio en bas de l'écran. N'enregistre pas d'activité sur la montre en même temps : tu aurais la sortie en double sur Strava.</small>
+  <div id="stravaBox" style="display:grid;gap:12px"><h3>Strava</h3>
+  <div class="sub" id="stState" role="status"></div>
+  <div id="stSetup" style="display:grid;gap:10px"><ol><li>Ouvre <a href="https://www.strava.com/settings/api" target="_blank" rel="noopener">strava.com/settings/api</a> (abonnement Strava exigé).</li><li>Crée une application, avec ce domaine de rappel : <b id="stDom"></b></li><li>Recopie ici l'ID client et le secret.</li></ol>
+  <div class="two"><label class="f">ID client<input id="stId" type="text" inputmode="numeric" autocomplete="off"></label><label class="f">Secret client<input id="stKey" type="password" autocomplete="off"></label></div>
+  <small class="sub">Ils restent dans ce navigateur, sur cet appareil.</small><button id="stIn" type="button">Connecter Strava</button></div>
+  <button id="stOut" type="button">Déconnecter Strava</button>
+  <label class="f"><span><input id="stravaAuto" type="checkbox"> Envoyer tout seul à l'arrivée</span></label></div>
+  <details><summary>Connecter depuis un Mac</summary><ol style="margin-top:6px"><li>Ouvre cette page dans Chrome ou Edge : Safari ne gère pas ces appareils.</li><li>Autorise le navigateur : Réglages Système › Confidentialité et sécurité › Bluetooth, puis relance-le.</li><li>Quitte Zwift et l'appli Van Rysel, aussi sur le téléphone.</li><li>Pédale quelques tours, touche « Home-trainer » et choisis-le dans la liste. Ne le jumelle pas dans les réglages Bluetooth du Mac.</li></ol></details>
   <details><summary>Journal Bluetooth</summary><pre id="log">Rien pour l'instant.</pre></details>
   <div class="row"><button id="delCourse" type="button">Supprimer ce parcours importé</button><button value="ok" class="main">OK</button></div>
  </form>
 </dialog>
+<dialog id="fin" aria-labelledby="finT"><div class="in">
+ <h2 id="finT"></h2><p id="finStats"></p><p id="finMsg" class="sub" role="status"></p>
+ <a id="finLink" target="_blank" rel="noopener" hidden>Voir la sortie sur Strava</a>
+ <button id="finSend" type="button" class="main"></button><button id="finFile" type="button">Télécharger le fichier .tcx</button><button id="finBack" type="button"></button>
+</div></dialog>
 <div id="toast" role="status"></div>
-<script src="app.js?v=5"></script>
+<script type="module" src="scene.js?v=10"></script>
+<script type="module" src="app.js?v=11"></script>
 </body>
 </html>
