@@ -1,5 +1,6 @@
 // Home-trainer GPX — pilote un home-trainer FTMS (Bluetooth) avec la pente d'un parcours GPX.
 import * as Strava from './strava.js?v=10';
+import * as Clicks from './clicks.js?v=12';
 {
 const $ = id => document.getElementById(id);
 const fmt = (x, d = 1) => x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -331,6 +332,20 @@ async function listenHr(dev) {
 $('btTrainer').addEventListener('click', connectTrainer);
 $('btHr').addEventListener('click', connectHr);
 
+// ---------- Manettes Zwift Click ----------
+// + et − : pignons ; flèches gauche/droite ou Z/A : petit/grand plateau. B et Y doublent − et + pour rouler avec la seule manette droite.
+const PRESS = { plus: () => shift(1), y: () => shift(1), up: () => shift(1), minus: () => shift(-1), b: () => shift(-1), down: () => shift(-1), left: () => shiftRing(0), z: () => shiftRing(0), right: () => shiftRing(1), a: () => shiftRing(1) };
+const clickOn = {
+  press: b => { if (PRESS[b]) PRESS[b](); }, log,
+  change: () => { const n = Clicks.count(); $('btClick').classList.toggle('on', n > 0); $('btClick').textContent = n ? `Manettes ✓${n > 1 ? ' ' + n : ''}` : 'Manettes'; },
+  locked: () => toast('Manette verrouillée par Zwift. Connecte tes deux manettes dans Zwift, ferme complètement Zwift, puis reviens ici.', 12000)
+};
+$('btClick').addEventListener('click', async () => {
+  if (!navigator.bluetooth) { toast(NO_BT, 9000); return; }
+  try { await Clicks.add(clickOn); toast(Clicks.count() < 2 ? 'Manette connectée. Si tu en as deux, touche encore « Manettes » pour la seconde.' : 'Manettes connectées', 6000); }
+  catch (e) { log('Manette : ' + errText(e)); toast(isCancel(e) ? 'Aucune manette choisie. Ferme Zwift, appuie sur un bouton de la manette pour la réveiller, puis réessaie.' : 'Manette : ' + errText(e), 8000); }
+});
+
 // ---------- Vitesses virtuelles et pente ressentie ----------
 // Plateaux et pignons du vélo, chacun rangé du plus facile au plus dur.
 let rings = [], cogs = [], ring = 0, cog = 0;
@@ -513,19 +528,20 @@ function tick() {
 
 let draws = 0;
 const shown = id => { const r = $(id).getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+const texts = {}, put = (id, v) => { v = String(v); if (texts[id] !== v) { texts[id] = v; $(id).textContent = v; } }; // n'écrit que ce qui change
 function render() {
-  if ($('scene').classList.contains('full')) $('hud').textContent = `${Math.round(live.power)} W   ${fmt(ride.v * 3.6)} km/h   ${live.hr || '–'} bpm   ${fmt(realGrade())} %   ${course ? fmt((course.total - ride.dist) / 1000) : 0} km`;
-  $('pw').textContent = Math.round(live.power);
-  $('spd').textContent = fmt(ride.v * 3.6);
-  $('cad').textContent = Math.round(live.cad);
-  $('hr').textContent = live.hr ? live.hr : '–';
-  $('gr').textContent = fmt(realGrade());
-  $('gs').textContent = fmt(currentSentGrade());
+  if ($('scene').classList.contains('full')) put('hud', `${Math.round(live.power)} W   ${fmt(ride.v * 3.6)} km/h   ${live.hr || '–'} bpm   ${fmt(realGrade())} %   ${course ? fmt((course.total - ride.dist) / 1000) : 0} km`);
+  put('pw', Math.round(live.power));
+  put('spd', fmt(ride.v * 3.6));
+  put('cad', Math.round(live.cad));
+  put('hr', live.hr ? live.hr : '–');
+  put('gr', fmt(realGrade()));
+  put('gs', fmt(currentSentGrade()));
   const s = Math.floor(ride.elapsed), h = Math.floor(s / 3600), mi = Math.floor(s / 60) % 60, se = s % 60;
-  $('tm').textContent = (h ? h + ':' + String(mi).padStart(2, '0') : mi) + ':' + String(se).padStart(2, '0');
-  $('dist').textContent = fmt((ride.dist - (ride.startDist || 0)) / 1000);
-  $('rem').textContent = course ? fmt(Math.max(0, course.total - ride.dist) / 1000) : '0,0';
-  $('up').textContent = Math.round(ride.upDone);
+  put('tm', (h ? h + ':' + String(mi).padStart(2, '0') : mi) + ':' + String(se).padStart(2, '0'));
+  put('dist', fmt((ride.dist - (ride.startDist || 0)) / 1000));
+  put('rem', course ? fmt(Math.max(0, course.total - ride.dist) / 1000) : '0,0');
+  put('up', Math.round(ride.upDone));
 }
 
 // ---------- Dessins ----------
@@ -628,7 +644,7 @@ function saveTcx(samples, name) {
 // ---------- Démarrage ----------
 $('warn').hidden = !!navigator.bluetooth; $('warn').textContent = NO_BT + ' Le mode démo reste utilisable.';
 $('demoV').textContent = $('demoP').value + ' W';
-const VERSION = 11;
+const VERSION = 12;
 log(`Appli version ${VERSION} chargée · Bluetooth web ${navigator.bluetooth ? 'disponible' : 'indisponible'}`);
 if (window.Scene3D) {
   for (const [k, l] of Object.entries(Scene3D.LOOKS)) { const o = document.createElement('option'); o.value = k; o.textContent = l.name; $('look').append(o); }

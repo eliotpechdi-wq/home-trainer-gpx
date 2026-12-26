@@ -79,8 +79,9 @@ dialog h3{margin:6px 0 0;font-size:17px}
 dialog{max-height:92vh;overflow:auto}
 #prof{height:150px}#next{height:110px}#map{height:260px}
 section h2{font-size:15px;margin:4px 0 6px;font-weight:600;color:var(--mute)}
-footer{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;z-index:5;max-width:1240px;margin:0 auto}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;z-index:5;max-width:1240px;margin:0 auto}
 footer button{justify-content:center;padding:6px 8px;font-size:15px;line-height:1.15;text-align:center}
+@media(max-width:480px){footer{gap:5px}footer button{padding:6px 2px;font-size:13px}}
 #demoRow{grid-column:1/-1}#demoRow input{flex:1;width:0;margin:0}#demoV{white-space:nowrap}
 #demoRow{display:flex;gap:10px;align-items:center}
 #demoRow[hidden]{display:none}
@@ -139,6 +140,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 <footer id="foot">
  <button id="btTrainer" type="button">Home-trainer</button>
  <button id="btHr" type="button">Cardio</button>
+ <button id="btClick" type="button">Manettes</button>
  <button id="go" type="button" class="main">Démarrer</button>
  <button id="end" type="button">Terminer</button>
  <div id="demoRow" hidden><span class="sub">Démo</span><input id="demoP" type="range" min="0" max="450" step="5" value="200" aria-label="Puissance démo"><b id="demoV">200 W</b></div>
@@ -182,6 +184,10 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
   <small class="sub">Ils restent dans ce navigateur, sur cet appareil.</small><button id="stIn" type="button">Connecter Strava</button></div>
   <button id="stOut" type="button">Déconnecter Strava</button>
   <label class="f"><span><input id="stravaAuto" type="checkbox"> Envoyer tout seul à l'arrivée</span></label></div>
+  <h3>Manettes Zwift Click</h3>
+  <small>Ferme Zwift, appuie sur un bouton de la manette pour la réveiller, puis touche « Manettes ». Une manette à la fois.</small>
+  <ul style="margin:6px 0"><li><b>+</b> et <b>−</b> : pignon plus dur, plus facile</li><li><b>◀ ▶</b> ou <b>Z A</b> : petit, grand plateau</li><li>Avec la manette droite seule : <b>+</b> plus dur, <b>B</b> plus facile</li></ul>
+  <small>Click v2 : la manette gauche peut être verrouillée par Zwift. Connecte-la d'abord dans Zwift, environ une fois par jour.</small>
   <details><summary>Connecter depuis un Mac</summary><ol style="margin-top:6px"><li>Ouvre cette page dans Chrome ou Edge : Safari ne gère pas ces appareils.</li><li>Autorise le navigateur : Réglages Système › Confidentialité et sécurité › Bluetooth, puis relance-le.</li><li>Quitte Zwift et l'appli Van Rysel, aussi sur le téléphone.</li><li>Pédale quelques tours, touche « Home-trainer » et choisis-le dans la liste. Ne le jumelle pas dans les réglages Bluetooth du Mac.</li></ol></details>
   <details><summary>Journal Bluetooth</summary><pre id="log">Rien pour l'instant.</pre></details>
   <div class="row"><button id="delCourse" type="button">Supprimer ce parcours importé</button><button value="ok" class="main">OK</button></div>
@@ -193,7 +199,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
  <button id="finSend" type="button" class="main"></button><button id="finFile" type="button">Télécharger le fichier .tcx</button><button id="finBack" type="button"></button>
 </div></dialog>
 <div id="toast" role="status"></div>
-<script type="module" src="scene.js?v=10"></script>
-<script type="module" src="app.js?v=11"></script>
+<script type="module" src="scene.js?v=12"></script>
+<script type="module" src="app.js?v=12"></script>
 </body>
 </html>
